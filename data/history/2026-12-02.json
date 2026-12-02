@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-02",
+ "results": [
+  {
+   "id": 1,
+   "date": "2026-12-02",
+   "code": "4901.T",
+   "name": "富士フイルムホールディングス",
+   "close_price": 3831.0,
+   "sma50": 3488.9582080078126,
+   "sma150": 3382.7940185546877,
+   "sma200": 3287.9629174804686,
+   "diff_52w_high": -0.02519083969465652,
+   "market_cap": null,
+   "rs_outperform": 0.2153009636253952,
+   "avg_turnover": 15387475110.0,
+   "sma20_diff": 5.412321492446948,
+   "rsi14": 70.9325119061722,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": -0.6102914599925846,
+   "breakout_vol_ratio": 1.7139948413161485,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 298.62604,
+   "operating_cf": 406489989120.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約3ヶ月ぶり / 📈 出来高1.7倍 / 💪 圧倒的RS"
+  },
+  {
+   "id": 2,
+   "date": "2026-12-02",
+   "code": "7716.T",
+   "name": "ナカニシ",
+   "close_price": 1679.0,
+   "sma50": 1488.44,
+   "sma150": 1497.9650317382811,
+   "sma200": 1455.2574554443358,
+   "diff_52w_high": -0.05621135469364813,
+   "market_cap": null,
+   "rs_outperform": 0.14063541979349325,
+   "avg_turnover": 1360532800.0,
+   "sma20_diff": 8.571243816482909,
+   "rsi14": 62.31829606390112,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": -67.32391988665667,
+   "breakout_vol_ratio": 1.778743879449887,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 133.49,
+   "operating_cf": 16649420000.0,
+   "comment": "⏰ 約3ヶ月ぶり / 📈 出来高1.8倍 / 📊 RS良好"
+  }
+ ]
+}
