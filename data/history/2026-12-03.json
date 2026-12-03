@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-03",
+ "results": [
+  {
+   "id": 2,
+   "date": "2026-12-03",
+   "code": "7716.T",
+   "name": "ナカニシ",
+   "close_price": 1665.0,
+   "sma50": 1491.14,
+   "sma150": 1499.8220751953124,
+   "sma200": 1458.0312371826171,
+   "diff_52w_high": -0.06408094435075884,
+   "market_cap": null,
+   "rs_outperform": 0.1341567241258831,
+   "avg_turnover": 1390459750.0,
+   "sma20_diff": 6.590698121058858,
+   "rsi14": 60.53581786250585,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": -67.32391988665667,
+   "breakout_vol_ratio": 1.7531819067966883,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 133.49,
+   "operating_cf": 16649420000.0,
+   "comment": "⏰ 約3ヶ月ぶり / 📈 出来高1.8倍 / 📊 RS良好"
+  },
+  {
+   "id": 1,
+   "date": "2026-12-03",
+   "code": "4041.T",
+   "name": "日本曹達",
+   "close_price": 4015.0,
+   "sma50": 3695.63580078125,
+   "sma150": 3654.1794986979166,
+   "sma200": 3654.661096191406,
+   "diff_52w_high": -0.007416563658838027,
+   "market_cap": null,
+   "rs_outperform": 0.07348783130658043,
+   "avg_turnover": 725119925.0,
+   "sma20_diff": 7.4822647570606415,
+   "rsi14": 68.65654293793982,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": 6.153424471426872,
+   "breakout_vol_ratio": 1.9861152657293848,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 254.11,
+   "operating_cf": 17952000000.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約9ヶ月ぶり / 📈 出来高2.0倍 / 📊 RS良好"
+  }
+ ]
+}
