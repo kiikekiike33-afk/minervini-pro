@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-09",
+ "results": [
+  {
+   "id": 1,
+   "date": "2026-12-09",
+   "code": "9401.T",
+   "name": "ＴＢＳホールディングス",
+   "close_price": 6455.0,
+   "sma50": 6107.94,
+   "sma150": 5984.525875651042,
+   "sma200": 5898.8644116210935,
+   "diff_52w_high": -0.02315375302663436,
+   "market_cap": null,
+   "rs_outperform": 0.2169210113564205,
+   "avg_turnover": 1876137260.0,
+   "sma20_diff": 1.994058905321694,
+   "rsi14": 58.48348142982189,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": -0.24708479105182146,
+   "breakout_vol_ratio": 2.122533203719055,
+   "signal_type": "VOL_SURGE",
+   "forward_eps": 215.84,
+   "operating_cf": 10563999744.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約4ヶ月ぶり / 🚀 出来高2.1倍の大商い / 💪 圧倒的RS"
+  }
+ ]
+}
