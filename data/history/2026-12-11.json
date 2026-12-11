@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-11",
+ "results": [
+  {
+   "id": 1,
+   "date": "2026-12-11",
+   "code": "6744.T",
+   "name": "能美防災",
+   "close_price": 4995.0,
+   "sma50": 4369.2,
+   "sma150": 4305.459964192708,
+   "sma200": 4282.561334228516,
+   "diff_52w_high": -0.022504892367906093,
+   "market_cap": null,
+   "rs_outperform": 0.3821825140788234,
+   "avg_turnover": 484942525.0,
+   "sma20_diff": 7.171592554846318,
+   "rsi14": 65.68412547491025,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": -49.840365268300445,
+   "breakout_vol_ratio": 2.4151152905251836,
+   "signal_type": "VOL_SURGE",
+   "forward_eps": 166.13,
+   "operating_cf": 21309999104.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約6ヶ月ぶり / 🚀 出来高2.4倍の大商い / 💪 圧倒的RS"
+  }
+ ]
+}
