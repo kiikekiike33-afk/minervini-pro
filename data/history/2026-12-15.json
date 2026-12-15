@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-15",
+ "results": [
+  {
+   "id": 1,
+   "date": "2026-12-15",
+   "code": "4634.T",
+   "name": "ａｒｔｉｅｎｃｅ",
+   "close_price": 5190.0,
+   "sma50": 4993.7,
+   "sma150": 4685.989617513021,
+   "sma200": 4490.802464599609,
+   "diff_52w_high": -0.005747126436781658,
+   "market_cap": null,
+   "rs_outperform": 0.12381780806326337,
+   "avg_turnover": 625799950.0,
+   "sma20_diff": 3.753311010045479,
+   "rsi14": 58.7505338915242,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": 30.305433267264124,
+   "breakout_vol_ratio": 1.5329823474759987,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": null,
+   "operating_cf": 27554000000.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約3ヶ月ぶり / 📈 出来高1.5倍 / 📊 RS良好"
+  }
+ ]
+}
