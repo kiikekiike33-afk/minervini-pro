@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-17",
+ "results": [
+  {
+   "id": 2,
+   "date": "2026-12-17",
+   "code": "4634.T",
+   "name": "ａｒｔｉｅｎｃｅ",
+   "close_price": 5270.0,
+   "sma50": 5002.3,
+   "sma150": 4703.571140950521,
+   "sma200": 4502.213812255859,
+   "diff_52w_high": -0.03656307129798908,
+   "market_cap": null,
+   "rs_outperform": 0.08748306120428684,
+   "avg_turnover": 647194950.0,
+   "sma20_diff": 4.776579352850541,
+   "rsi14": 61.86530016060581,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": 11.172199758743396,
+   "breakout_vol_ratio": 1.5834263392857142,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 375.33,
+   "operating_cf": 27554000000.0,
+   "comment": "⏰ 約3ヶ月ぶり / 📈 出来高1.6倍 / 📊 RS良好"
+  },
+  {
+   "id": 1,
+   "date": "2026-12-17",
+   "code": "2154.T",
+   "name": "オープンアップグループ",
+   "close_price": 2055.0,
+   "sma50": 2022.16,
+   "sma150": 1964.2136002604166,
+   "sma200": 1909.196478881836,
+   "diff_52w_high": -0.024216524216524205,
+   "market_cap": null,
+   "rs_outperform": 0.07401441656121166,
+   "avg_turnover": 338634435.0,
+   "sma20_diff": 1.189157249427586,
+   "rsi14": 54.16673760735754,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": 41.6956960715032,
+   "breakout_vol_ratio": 1.7396157123483311,
+   "signal_type": "VOL_BREAKOUT",
+   "forward_eps": 153.09,
+   "operating_cf": 19252000768.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約4ヶ月ぶり / 📈 出来高1.7倍 / 📊 RS良好"
+  }
+ ]
+}
