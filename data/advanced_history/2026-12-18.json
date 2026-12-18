@@ -1671,7 +1671,7 @@
    "type": "ベース形成",
    "in_buy_zone": false,
    "pool": "A",
-   "next_earnings": "2027-02-05",
+   "next_earnings": null,
    "sector": "建設業"
   },
   {

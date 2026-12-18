@@ -21,7 +21,7 @@
    "vcp_contraction": 23.59124044222095,
    "breakout_vol_ratio": 1.831510329068702,
    "signal_type": "VOL_BREAKOUT",
-   "forward_eps": null,
+   "forward_eps": 131.39,
    "operating_cf": 35364000000.0,
    "comment": "🔥 52週高値に迫る / ⏰ 約9ヶ月ぶり / 📈 出来高1.8倍 / 📊 RS良好"
   },
@@ -45,8 +45,8 @@
    "vcp_contraction": 39.931452784803525,
    "breakout_vol_ratio": 1.9564077160673699,
    "signal_type": "VOL_BREAKOUT",
-   "forward_eps": null,
-   "operating_cf": 17878000000.0,
+   "forward_eps": 153.09,
+   "operating_cf": 19252000768.0,
    "comment": "🔥 52週高値に迫る / ⏰ 約4ヶ月ぶり / 📈 出来高2.0倍 / 📊 RS良好"
   },
   {
@@ -63,13 +63,13 @@
    "rs_outperform": 0.09113269258585666,
    "avg_turnover": 658052450.0,
    "sma20_diff": 4.163572454081876,
-   "rsi14": 61.197222816854854,
+   "rsi14": 61.19722281685493,
    "cup_depth": null,
    "recovery": null,
    "vcp_contraction": 11.172199758743396,
    "breakout_vol_ratio": 1.5656612102262277,
    "signal_type": "VOL_BREAKOUT",
-   "forward_eps": null,
+   "forward_eps": 375.33,
    "operating_cf": 27554000000.0,
    "comment": "⏰ 約3ヶ月ぶり / 📈 出来高1.6倍 / 📊 RS良好"
   }
