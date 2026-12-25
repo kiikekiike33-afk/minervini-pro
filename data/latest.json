@@ -1,4 +1,29 @@
 {
- "date": "2026-12-24",
- "results": []
+ "date": "2026-12-25",
+ "results": [
+  {
+   "id": 1,
+   "date": "2026-12-25",
+   "code": "1518.T",
+   "name": "三井松島ホールディングス",
+   "close_price": 2541.0,
+   "sma50": 2249.86,
+   "sma150": 1998.8063810221354,
+   "sma200": 1831.8674975585936,
+   "diff_52w_high": -0.020431765612953012,
+   "market_cap": null,
+   "rs_outperform": 0.22034865782087498,
+   "avg_turnover": 683914105.0,
+   "sma20_diff": 9.525862068965507,
+   "rsi14": 73.87323454303173,
+   "cup_depth": null,
+   "recovery": null,
+   "vcp_contraction": 47.79018902454505,
+   "breakout_vol_ratio": 4.057767032789425,
+   "signal_type": "VOL_SURGE",
+   "forward_eps": 206.7,
+   "operating_cf": 6749000192.0,
+   "comment": "🔥 52週高値に迫る / ⏰ 約4ヶ月ぶり / 🚀 出来高4.1倍の大商い / 💪 圧倒的RS"
+  }
+ ]
 }
