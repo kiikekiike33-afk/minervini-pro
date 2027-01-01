@@ -26,6 +26,12 @@
 #      pick には exit_* を記録する (2026-11-28 バックテストで採用検証済み)
 #   ⑨ 地合いにディストリビューション・デイ相当カウント (1306.T、
 #      直近25営業日窓) を併記する (表示のみ)
+#   ⑩ イベント除外フィルタ (event_filter.py):
+#      - 層1: JPX監理・整理銘柄はハード除外 (excluded_event と funnel に記録)
+#      - 層2: EDINET公開買付書類 (240/270/290、直近90日) に event_flag="tob"
+#      - 層3: 価格・出来高の複合異常 (TOB張り付き / 大出来高反落) に
+#        event_flag="event_suspect" (スコアは変えず別枠識別用に付与)
+#      - outcomes.json の pick 生成ではハード除外と event_flag="tob" を除外
 #
 # 出力:
 #   data/advanced_latest.json / data/advanced_history/<date>.json
@@ -50,6 +56,14 @@ import requests
 import yfinance as yf
 
 from data_fetcher import fetch_all_tse_stocks, get_business_days
+from event_filter import (
+    annotate_event_flags,
+    compute_price_event_stats,
+    fetch_edinet_tob_map,
+    fetch_jpx_supervision_map,
+    should_include_in_outcomes,
+    split_hard_excluded,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -178,13 +192,15 @@ def _compute_one(t: str, name: str, df: pd.DataFrame, asof: str):
     }
 
 
-def compute_universe(asof: str) -> list[dict]:
+def _compute_universe_with_event_stats(asof: str) -> tuple[list[dict], dict[str, dict]]:
+    """全銘柄指標と、層3イベント異常検知用の価格・出来高補助統計を同時に算出する。"""
     names = fetch_all_tse_stocks()
     tickers = list(names.keys())
     logger.info(f"高度スクリーニング対象: {len(tickers)} 銘柄 (基準日 {asof})")
     start = (datetime.date.fromisoformat(asof) - datetime.timedelta(days=800)).isoformat()
     end = (datetime.date.fromisoformat(asof) + datetime.timedelta(days=1)).isoformat()
     metrics: list[dict] = []
+    stats_map: dict[str, dict] = {}
     t0 = time.time()
     for i in range(0, len(tickers), CHUNK):
         batch = tickers[i:i + CHUNK]
@@ -204,6 +220,14 @@ def compute_universe(asof: str) -> list[dict]:
             m = _compute_one(t, names[t], df, asof)
             if m:
                 metrics.append(m)
+                sub = df.dropna(subset=["Close"])
+                sub = sub[sub.index <= asof]
+                stats_map[t] = compute_price_event_stats(
+                    sub["High"].tolist(),
+                    sub["Low"].tolist(),
+                    sub["Close"].tolist(),
+                    sub["Volume"].tolist(),
+                )
         logger.info(f"チャンク {i // CHUNK + 1}/{(len(tickers) + CHUNK - 1) // CHUNK}: "
                     f"累計 {len(metrics)} 件 [{time.time() - t0:.0f}s]")
     # RSパーセンタイル (全銘柄)
@@ -211,6 +235,11 @@ def compute_universe(asof: str) -> list[dict]:
     n = len(metrics)
     for rank, m in enumerate(metrics):
         m["rs_pct"] = round(rank / max(n - 1, 1) * 100, 1)
+    return metrics, stats_map
+
+
+def compute_universe(asof: str) -> list[dict]:
+    metrics, _ = _compute_universe_with_event_stats(asof)
     return metrics
 
 
@@ -293,10 +322,22 @@ def _score(m: dict) -> float:
     return round(min(s, 100.0), 1)
 
 
-def select_candidates(metrics: list[dict]) -> list[dict]:
-    cands = [m for m in metrics
-             if m["tt_pass"] >= 6 and m["rs_pct"] >= 80
-             and m["dist_high_pct"] >= -25 and m["turnover_oku"] >= 3.0]
+def select_candidates(
+    metrics: list[dict],
+    jpx_excluded_map: dict[str, str] | None = None,
+    edinet_tob_map: dict[str, str] | None = None,
+    stats_map: dict[str, dict] | None = None,
+    excluded_event: list[dict] | None = None,
+) -> list[dict]:
+    raw_cands = [m for m in metrics
+                 if m["tt_pass"] >= 6 and m["rs_pct"] >= 80
+                 and m["dist_high_pct"] >= -25 and m["turnover_oku"] >= 3.0]
+    # 層1: JPX監理・整理銘柄を候補からハード除外
+    cands, excluded = split_hard_excluded(raw_cands, jpx_excluded_map or {})
+    if excluded_event is not None:
+        excluded_event.extend(excluded)
+    if excluded:
+        logger.info(f"イベントハード除外 (JPX監理・整理銘柄): {len(excluded)} 件")
     logger.info(f"候補: {len(cands)} 件。ファンダメンタルズ取得中...")
     for m in cands:
         try:
@@ -325,6 +366,12 @@ def select_candidates(metrics: list[dict]) -> list[dict]:
             m["pool"] = "B"
         else:
             m["pool"] = "A"
+    # 層2(EDINET TOB) / 層3(価格・出来高複合異常) のフラグ付与 (スコアは変更しない)
+    annotate_event_flags(cands, edinet_tob_map=edinet_tob_map, stats_map=stats_map)
+    n_tob = sum(1 for m in cands if m.get("event_flag") == "tob")
+    n_susp = sum(1 for m in cands if m.get("event_flag") == "event_suspect")
+    if n_tob or n_susp:
+        logger.info(f"イベントフラグ付与: tob={n_tob} 件 / event_suspect={n_susp} 件")
     cands.sort(key=lambda m: -m["score"])
     return cands
 
@@ -363,13 +410,18 @@ def sector_summary(cands: list[dict], sectors: dict[str, str]) -> list[dict]:
     return out[:10]
 
 
-def funnel_counts(metrics: list[dict], n_candidates: int) -> list[dict]:
+def funnel_counts(
+    metrics: list[dict],
+    n_candidates: int,
+    jpx_excluded_map: dict[str, str] | None = None,
+) -> list[dict]:
     """候補関門の段階別通過件数。select_candidates の関門を同じ順序・同じ条件で数える。
 
     最終段の「候補」は select_candidates の実件数で、直前段と一致するのが正常。
     ズレたら関門の定義がどちらかで変わったサインになる。
     """
-    n_tt = n_rs = n_high = n_turnover = 0
+    excluded_set = set(jpx_excluded_map.keys()) if jpx_excluded_map else set()
+    n_tt = n_rs = n_high = n_turnover = n_after_event = 0
     for m in metrics:
         if m["tt_pass"] < 6:
             continue
@@ -383,12 +435,16 @@ def funnel_counts(metrics: list[dict], n_candidates: int) -> list[dict]:
         if m["turnover_oku"] < 3.0:
             continue
         n_turnover += 1
+        if m["ticker"] in excluded_set:
+            continue
+        n_after_event += 1
     return [
         {"stage": "全銘柄", "count": len(metrics)},
         {"stage": "トレンドテンプレート 6/7以上", "count": n_tt},
         {"stage": "RS 80以上", "count": n_rs},
         {"stage": "52週高値から -25%以内", "count": n_high},
         {"stage": "売買代金 3億円以上", "count": n_turnover},
+        {"stage": "イベント除外後（監理・整理銘柄）", "count": n_after_event},
         {"stage": "候補", "count": n_candidates},
     ]
 
@@ -414,14 +470,22 @@ def sector_momentum(metrics: list[dict], sector_map: dict[str, str]) -> list[dic
     return out
 
 
-def update_outcomes(asof: str, cands: list[dict], price_map: dict[str, float], base: Path,
-                    bench_price: float | None = None) -> dict:
+def update_outcomes(
+    asof: str,
+    cands: list[dict],
+    price_map: dict[str, float],
+    base: Path,
+    bench_price: float | None = None,
+    excluded_tickers: set[str] | None = None,
+) -> dict:
     """data/outcomes.json に当日候補を追記し、期日が来た過去候補のリターンを記入する。
 
     絶対リターン (ret_5d/20d/40d/60d) に加え、bench_entry (pick 日の 1306.T 終値)
     がある pick には TOPIX 比の超過リターン (exc_*) も記入する。旧形式の pick
     (bench_entry なし) は絶対リターンのみで後方互換。MFE/MAE は pick 後
     60営業日まで日次で累積する。
+    イベント除外対象（ハード除外銘柄および event_flag='tob'）は pick 生成から外し、
+    残存する pick には event_flag を記録する。
     """
     path = base / "outcomes.json"
     data = {"picks": []}
@@ -434,7 +498,11 @@ def update_outcomes(asof: str, cands: list[dict], price_map: dict[str, float], b
     asof_d = datetime.date.fromisoformat(asof)
 
     known = {(p["date"], p["ticker"]) for p in picks}
+    skipped_event = 0
     for m in cands:
+        if not should_include_in_outcomes(m, excluded_tickers=excluded_tickers):
+            skipped_event += 1
+            continue
         key = (asof, m["ticker"])
         if key in known:
             continue
@@ -442,6 +510,7 @@ def update_outcomes(asof: str, cands: list[dict], price_map: dict[str, float], b
             "date": asof, "ticker": m["ticker"], "name": m["name"],
             "grade": m["grade"], "type": m["type"], "score": m["score"],
             "pool": m.get("pool"), "pivot_v2": m.get("pivot_v2"), "stop_v2": m.get("stop_v2"),
+            "event_flag": m.get("event_flag"),
             "entry_price": m["price"], "bench_entry": bench_price,
             "ret_5d": None, "ret_20d": None, "ret_40d": None, "ret_60d": None,
             "exc_5d": None, "exc_20d": None, "exc_40d": None, "exc_60d": None,
@@ -449,6 +518,8 @@ def update_outcomes(asof: str, cands: list[dict], price_map: dict[str, float], b
             "exit_date": None, "exit_price": None, "exit_reason": None,
             "exit_ret": None, "exit_exc": None,
         })
+    if skipped_event:
+        logger.info(f"outcomes.json pick生成からイベント銘柄を除外: {skipped_event} 件")
 
     for p in picks:
         cur = price_map.get(p["ticker"])
@@ -622,28 +693,46 @@ def evaluate_exits(asof: str, base: Path, bench=None) -> int:
 def run_advanced_screening(asof: str) -> dict:
     base = data_dir()
     (base / "advanced_history").mkdir(parents=True, exist_ok=True)
-    metrics = compute_universe(asof)
+    metrics, stats_map = _compute_universe_with_event_stats(asof)
     regime = compute_regime(metrics)
     bench = fetch_benchmark(asof)
     bench_price = float(bench["Close"].iloc[-1]) if bench is not None and len(bench) else None
     regime["dd_count_25d"] = distribution_days(bench)
-    cands = select_candidates(metrics)
+    # 層1 (JPX監理・整理銘柄) と 層2 (EDINET公開買付書類) の取得 (いずれも失敗時は空で続行)
+    jpx_excluded_map = fetch_jpx_supervision_map()
+    edinet_tob_map = fetch_edinet_tob_map(asof)
+    excluded_event: list[dict] = []
+    cands = select_candidates(
+        metrics,
+        jpx_excluded_map=jpx_excluded_map,
+        edinet_tob_map=edinet_tob_map,
+        stats_map=stats_map,
+        excluded_event=excluded_event,
+    )
     enrich_earnings(cands, asof)
     sector_map = fetch_sector_map()
     sectors = sector_summary(cands, sector_map)
     payload = {
         "date": asof, "regime": regime, "sectors": sectors,
-        "funnel": funnel_counts(metrics, len(cands)),
+        "funnel": funnel_counts(metrics, len(cands), jpx_excluded_map=jpx_excluded_map),
         "sector_momentum": sector_momentum(metrics, sector_map),
+        "excluded_event": excluded_event,
         "candidates": cands,
     }
     text = json.dumps(payload, ensure_ascii=False, indent=1, default=str)
     (base / "advanced_latest.json").write_text(text, encoding="utf-8")
     (base / "advanced_history" / f"{asof}.json").write_text(text, encoding="utf-8")
     price_map = {m["ticker"]: m["price"] for m in metrics}
-    update_outcomes(asof, cands, price_map, base, bench_price=bench_price)
+    update_outcomes(
+        asof, cands, price_map, base,
+        bench_price=bench_price,
+        excluded_tickers=set(jpx_excluded_map.keys()),
+    )
     evaluate_exits(asof, base, bench=bench)
-    logger.info(f"高度スクリーニング完了: {asof} / 候補 {len(cands)} 件 / 地合い {regime['label']}")
+    logger.info(
+        f"高度スクリーニング完了: {asof} / 候補 {len(cands)} 件 / "
+        f"イベント除外 {len(excluded_event)} 件 / 地合い {regime['label']}"
+    )
     return payload
 
 
