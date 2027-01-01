@@ -34,6 +34,8 @@ minervini-pro/
 ├── docs/                    # ドキュメント
 │   └── README.md            # 詳細設計・運用マニュアル（本ファイル）
 ├── code/                    # アプリケーションソースコード
+│   ├── advanced_screen.py   # 高度スクリーニング・事後検証エンジン
+│   ├── event_filter.py      # イベント歪み除外・フラグ付与フィルタ（JPX監理/EDINET/複合異常）
 │   ├── app.py               # Streamlit Webダッシュボード
 │   ├── screener.py          # スクリーニング実行エンジン（4段階ロジック）
 │   ├── data_fetcher.py      # JPX & yfinance データ取得モジュール
@@ -84,6 +86,14 @@ streamlit run app.py
 - GitHub Actions（`.github/workflows/daily-screening.yml`）が平日15:45 JSTに自動実行し、結果JSONをコミットします（祝日は営業日判定でスキップ）
 - Streamlit アプリは起動時に `data/` のJSONを読み、DBに無い日付を取り込んで表示します。そのため、クラウド側で都度スクリーニングを実行しなくても、コミット済みの最新結果がそのまま表示されます
 - 外部ツール（Museの定期モニタリング等）は、画面ではなく `data/latest.json` を直接読むことで、その日の抽出銘柄・前日との差分を取得できます
+
+### イベント除外フィルタ（高度スクリーニング）
+
+TOB・監理銘柄・上場廃止予定・ニュース起因の異常スパイク等による誤検出を防ぐため、`code/event_filter.py` による3層フィルタを組み込んでいます。
+
+1. **JPX監理・整理銘柄（ハード除外）**: JPX公式一覧から日次取得し、該当銘柄を候補（`candidates`）および `outcomes.json` の新規 pick から完全除外します（除外明細はトップレベル `excluded_event` と `funnel` に記録。取得失敗時は除外なしで続行）。
+2. **EDINET公開買付書類（`event_flag: "tob"`）**: 環境変数 `EDINET_API_KEY` が設定されている場合、直近90日以内の公開買付関連書類（`docTypeCode` 240/270/290）の対象銘柄にフラグを付与し、`outcomes.json` の新規 pick から除外します（未設定時は自動スキップ）。
+3. **価格・出来高の複合異常（`event_flag: "event_suspect"`）**: TOB張り付き（20日値幅・終値IQR・日次変動の複合極小）および大出来高反落（出来高比5倍超＋高値-5%以上反落＋ピボット+5%超＋実効損切り-10%超の複合）を検知してフラグを付与します（スコアは変更せず、別枠表示用の識別子として保持）。
 
 ---
 
