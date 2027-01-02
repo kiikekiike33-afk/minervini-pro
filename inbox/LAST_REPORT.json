@@ -1,8 +1,8 @@
 {
     "project":  "minervini-pro",
-    "instruction":  "イベント除外フィルタ実装",
+    "instruction":  "EDINET env追記",
     "status":  "completed",
     "conversation":  "Minervini選別 反論検証 2026-12-30上位3",
-    "finished_at":  "2027-01-02T00:37:27+09:00",
-    "summary":  "3層イベント除外フィルタ(code/event_filter.py, code/advanced_screen.py, tests/test_event_filter.py, pytest.ini, docs/README.md)をブランチfeat/event-exclusion-filterで実装しPR #10を作成(.github/workflows/未変更)。(1)JPX監理・整理銘柄のハード除外(excluded_event出力+funnel段階追加+取得失敗時フォールバック)、(2)EDINET公開買付書類(240/270/290、直近90日)によるevent_flag=tob付与(EDINET_API_KEY未設定時スキップ)、(3)TOB張り付き(20日値幅/IQR/日次変動複合)および大出来高反落(5倍超+高値-5%以下+ピボット+5%超+実効損切り-10%超複合)によるevent_flag=event_suspect付与(スコア不変)、(4)outcomes.json新規pickからハード除外とtob除外+event_flag記録。検証: ローカル単体・統合テスト14/14 PASS、pytest.ini(testpaths=tests)追加によりGitHub Actions CI(push/pull_request)ともにsuccessを確認。2026-12-30実データで4417をJPXハード除外(取得失敗時も層3a張り付きで捕捉)、2871ニチレイにevent_suspect付与、2767正常通過を確認。過去5日延べ1,294候補でハード除外13〜14件/日・event_suspect 1〜3件/日(0.4〜1.2%)と誤検出なし。EDINET層有効化にはGitHub SecretsのEDINET_API_KEY追加とdaily-screening.ymlへのenv追記が必要。"
+    "finished_at":  "2027-01-02T09:08:51+09:00",
+    "summary":  "EDINET層有効化の残作業として、origin/main(a46c43f, PR #10マージ後)からブランチfeat/edinet-env-workflowを切り、.github/workflows/daily-screening.ymlのRun screeningステップにenv: EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}の参照式を追記しPR #11を作成。push前に秘密スキャンを実行しリテラルキー値なし(0件)を確認済み。マージは監査待ち。"
 }
