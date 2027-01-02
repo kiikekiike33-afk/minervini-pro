@@ -28,6 +28,8 @@ jobs:
 
       - name: Run screening
         working-directory: code
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
         run: python run_daily.py
 
       - name: Commit results (if changed)
